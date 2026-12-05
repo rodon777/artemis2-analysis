@@ -43,6 +43,8 @@ artemis2_analysis/
 ├── README.md                      # Este archivo
 └── spice_test.py                  # Script principal
 
+# NOTA: DEBES BAJAR EL ARCHIVO de440.bsp DESDE https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/planets/
+
 --------------------------------------------------------------------------------
 ## REQUISITOS
 --------------------------------------------------------------------------------
