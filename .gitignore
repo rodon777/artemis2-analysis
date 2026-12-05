@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+output/*.png
+.DS_Store
+
+kernels/de440.bsp

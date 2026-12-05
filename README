@@ -1,0 +1,189 @@
+================================================================================
+## ANÁLISIS DE TRAYECTORIA - ARTEMIS II
+================================================================================
+
+Visualización 3D interactiva de la trayectoria de la misión Artemis II, a partir
+de datos de telemetría real (AROW) y del plan de vuelo oficial de la NASA (OEM),
+con cálculo de posiciones, velocidades y distancias a Tierra y Luna usando
+kernels SPICE.
+
+--------------------------------------------------------------------------------
+## DESCRIPCIÓN
+--------------------------------------------------------------------------------
+
+Este proyecto procesa un CSV de telemetría de Artemis II y un archivo OEM
+(Operational Evaluation Model) de la NASA para:
+
+  - Reconstruir la trayectoria de Orion en coordenadas geocéntricas.
+  - Calcular la velocidad punto a punto por diferencias finitas.
+  - Calcular la posición de la Luna en cada instante usando kernels SPICE
+    (naif0012.tls, de440.bsp).
+  - Visualizar la trayectoria en 3D con un slider interactivo que muestra:
+      * Posición de Orion en cada punto.
+      * Posición de la Luna en ese instante.
+      * Distancias a Tierra y Luna (desde el centro y desde la superficie).
+      * Velocidad en km/s y mph.
+      * Fecha y hora del punto seleccionado.
+
+--------------------------------------------------------------------------------
+## ESTRUCTURA DEL PROYECTO
+--------------------------------------------------------------------------------
+
+artemis2_analysis/
+├── venv/                          # Entorno virtual (no se sube a Git)
+├── data/
+│   ├── telemetria_final.csv       # Datos de telemetría (AROW)
+│   └── Artemis_II_OEM.csv         # Plan de vuelo oficial (NASA)
+├── kernels/
+│   ├── naif0012.tls               # Kernel de tiempos SPICE
+│   └── de440.bsp                  # Kernel de efemérides planetarias
+├── output/                        # Gráficos exportados (opcional)
+├── requirements.txt               # Dependencias de Python
+├── .gitignore                     # Archivos excluidos de Git
+├── README.md                      # Este archivo
+└── spice_test.py                  # Script principal
+
+--------------------------------------------------------------------------------
+## REQUISITOS
+--------------------------------------------------------------------------------
+
+  - Python 3.9 o superior.
+  - Los archivos telemetria_final.csv, Artemis_II_OEM.csv, naif0012.tls y
+    de440.bsp deben estar en las carpetas data/ y kernels/ respectivamente.
+
+--------------------------------------------------------------------------------
+## INSTALACIÓN
+--------------------------------------------------------------------------------
+
+1. CLONAR O DESCARGAR EL PROYECTO
+
+   Si tienes el proyecto en un repositorio Git:
+
+       git clone https://github.com/rodon777/artemis2-analysis
+       cd artemis2_analysis
+
+   Si lo tienes como carpeta comprimida, descomprímela y entra en
+   artemis2_analysis/.
+
+2. CREAR EL ENTORNO VIRTUAL
+
+   En Windows:
+
+       python -m venv venv
+       venv\Scripts\activate
+
+   En Linux/macOS:
+
+       python3 -m venv venv
+       source venv/bin/activate
+
+   Sabrás que el entorno está activado porque el prompt mostrará (venv) al
+   principio.
+
+3. INSTALAR DEPENDENCIAS
+
+       pip install -r requirements.txt
+
+4. COLOCAR LOS ARCHIVOS DE DATOS
+
+   Copia los archivos en las carpetas correspondientes:
+
+       - data/telemetria_final.csv       -> datos de telemetría de AROW.
+       - data/Artemis_II_OEM.csv         -> plan de vuelo oficial de la NASA.
+       - kernels/naif0012.tls            -> kernel de tiempos SPICE.
+       - kernels/de440.bsp               -> kernel de efemérides planetarias.
+
+   Si los archivos tienen otros nombres, edita las rutas en spice_test.py
+   (variables DATA_FILE, OEM_FILE, KERNEL_TLS, KERNEL_BSP).
+
+--------------------------------------------------------------------------------
+## USO
+--------------------------------------------------------------------------------
+
+Con el entorno virtual activado y los archivos en su sitio:
+
+       python spice_test.py
+
+El script:
+
+  1. Carga la telemetría y el plan de vuelo.
+  2. Calcula velocidades por diferencias finitas.
+  3. Carga los kernels SPICE y calcula la posición de la Luna en cada instante.
+  4. Muestra una ventana con la visualización 3D interactiva.
+  5. Imprime en consola un resumen de la misión (puntos registrados, distancias
+     máximas, velocidades, rangos de X, Y, Z).
+
+CONTROLES DE LA VISUALIZACIÓN
+
+  - Slider "Punto": recorre la trayectoria punto a punto.
+  - Botón "Último punto": vuelve al último punto de la trayectoria.
+  - Panel de información (esquina superior derecha): muestra fecha, posición,
+    distancias a Tierra y Luna (centro y superficie), velocidad en km/s y mph,
+    y el índice del punto actual.
+
+--------------------------------------------------------------------------------
+NOTAS TÉCNICAS
+--------------------------------------------------------------------------------
+
+  - COORDENADAS: las posiciones de Orion se asumen en coordenadas geocéntricas
+    (km), con la Tierra en el origen.
+
+  - VELOCIDAD: se calcula por diferencias finitas entre puntos consecutivos. Es
+    una aproximación de primer orden; un filtro de Kalman daría una estimación
+    más robusta, pero requiere un modelo dinámico completo.
+
+  - KERNELS SPICE: naif0012.tls proporciona la conversión entre tiempo UTC y
+    tiempo efemérides (ET). de440.bsp proporciona las efemérides de los cuerpos
+    del sistema solar.
+
+  - CORRECCIÓN DE SUPERFICIE: las distancias a Tierra y Luna se muestran tanto
+    desde el centro como desde la superficie, restando los radios medios
+    (RADIO_TIERRA_KM = 6371.0, RADIO_LUNA_KM = 1737.4).
+
+--------------------------------------------------------------------------------
+LIMITACIONES
+--------------------------------------------------------------------------------
+
+  - La precisión de la trayectoria depende de la calidad de los datos de
+    telemetría y del plan de vuelo.
+
+  - El cálculo de velocidad por diferencias finitas es sensible al ruido y a los
+    intervalos irregulares de muestreo.
+
+  - La posición de la Luna se calcula con SPICE, pero la posición de Orion se
+    toma directamente del CSV, sin correcciones de medios (atmósfera, plasma)
+    ni calibraciones de tiempo.
+
+--------------------------------------------------------------------------------
+REFERENCIAS
+--------------------------------------------------------------------------------
+
+  - AROW (Artemis Real-time Orbit Website):
+    https://www.nasa.gov/missions/artemis-ii/arow/
+
+  - SPICE Toolkit:
+    https://naif.jpl.nasa.gov/naif/
+
+  - Estándares CCSDS:
+    https://public.ccsds.org/
+
+  - DSN 810-007, Module 104: Calibration and Modeling Services.
+
+--------------------------------------------------------------------------------
+## LICENCIA
+--------------------------------------------------------------------------------
+
+Este proyecto se distribuye bajo la licencia CC BY 4.0
+(https://creativecommons.org/licenses/by/4.0/). Puedes usarlo, compartirlo y
+adaptarlo, siempre que atribuyas el crédito al autor original.
+
+--------------------------------------------------------------------------------
+## AUTOR
+--------------------------------------------------------------------------------
+
+Rodrigo Donoso (D-Gnosos)
+
+================================================================================
+NOTA: si encuentras errores o tienes sugerencias, puedes abrir un issue en el
+repositorio o contactar al autor.
+================================================================================
